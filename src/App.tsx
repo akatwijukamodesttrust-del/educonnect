@@ -1,5 +1,5 @@
-
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   GraduationCap, Search, Bell, MessageCircle, Home,
   Users, BookOpen, School, Briefcase, ShoppingBag,
@@ -68,8 +68,8 @@ function App() {
         <div className="header-actions">
           <button aria-label="Notifications"><Bell /></button>
           <button aria-label="Messages"><MessageCircle /></button>
-          <button className="login-button">Log in</button>
-          <button className="register-button">Join EDUCONNECT</button>
+          <Link className="login-button" to="/login">Log in</Link>
+          <Link className="register-button" to="/register">Join EDUCONNECT</Link>
         </div>
         <button className="mobile-menu" aria-label="Open menu"><Menu /></button>
       </header>
