@@ -57,8 +57,68 @@
   font: inherit;
 }
 
+.auth-card select[multiple] {
+  min-height: 140px;
+}
+
+.auth-card textarea {
+  min-height: 80px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
 .auth-card .field-note {
   margin: 0;
   font-size: 0.85rem;
   color: #64748b;
+}
+
+.auth-card .chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.auth-card .chip {
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #172b4d;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.auth-card .chip[aria-pressed='true'] {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.auth-card .checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-card .role-section {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.auth-card .role-section h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #173b70;
+}
+
+.auth-card .price-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
