@@ -17,6 +17,10 @@
   box-shadow: 0 4px 16px rgba(23, 59, 112, 0.08);
 }
 
+.auth-card.wide-card {
+  max-width: 640px;
+}
+
 .auth-card h1 {
   margin: 0 0 20px;
   font-size: 1.5rem;
@@ -106,4 +110,20 @@
   padding: 48px;
   text-align: center;
   color: #64748b;
+}
+
+.code-box {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: 2px dashed #93c5fd;
+  border-radius: 10px;
+  background: #eff6ff;
+  text-align: center;
+}
+
+.link-code {
+  font-size: 2rem;
+  letter-spacing: 0.3em;
+  color: #173b70;
 }

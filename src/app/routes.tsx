@@ -6,6 +6,9 @@ import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/Password
 import { OnboardingGate } from '../features/onboarding/OnboardingGate';
 import { OnboardingPage } from '../features/onboarding/OnboardingPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
+import { LearnerLinkPage } from '../features/guardian/LearnerLinkPage';
+import { ParentLinkPage } from '../features/guardian/ParentLinkPage';
+import { VerificationPage } from '../features/admin/VerificationPage';
 
 function NotFoundPage() {
   return (
@@ -52,6 +55,36 @@ export default function AppRoutes() {
           <ProtectedRoute>
             <OnboardingGate require="completed">
               <ProfilePage />
+            </OnboardingGate>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings/guardian"
+        element={
+          <ProtectedRoute>
+            <OnboardingGate require="completed">
+              <LearnerLinkPage />
+            </OnboardingGate>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings/link-child"
+        element={
+          <ProtectedRoute>
+            <OnboardingGate require="completed">
+              <ParentLinkPage />
+            </OnboardingGate>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/verification"
+        element={
+          <ProtectedRoute>
+            <OnboardingGate require="completed">
+              <VerificationPage />
             </OnboardingGate>
           </ProtectedRoute>
         }
