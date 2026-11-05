@@ -54,6 +54,7 @@ export function LoginPage() {
             Password
             <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
+          <p className="auth-switch"><Link to="/forgot-password">Forgot password?</Link></p>
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button type="submit" disabled={submitting}>
             {submitting ? 'Logging in...' : 'Log in'}

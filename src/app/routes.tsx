@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router-dom';
 import App from '../App';
 import { ProtectedRoute } from '../features/auth/ProtectedRoute';
 import { DashboardPage, LoginPage, RegisterPage } from '../features/auth/AuthPages';
+import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/PasswordResetPages';
 
 function NotFoundPage() {
   return (
@@ -20,6 +21,8 @@ export default function AppRoutes() {
       <Route path="/" element={<App />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route
         path="/dashboard"
         element={
