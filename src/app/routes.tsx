@@ -3,6 +3,8 @@ import App from '../App';
 import { ProtectedRoute } from '../features/auth/ProtectedRoute';
 import { DashboardPage, LoginPage, RegisterPage } from '../features/auth/AuthPages';
 import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/PasswordResetPages';
+import { OnboardingGate } from '../features/onboarding/OnboardingGate';
+import { OnboardingPage } from '../features/onboarding/OnboardingPage';
 
 function NotFoundPage() {
   return (
@@ -24,10 +26,22 @@ export default function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route
+        path="/onboarding"
+        element={
+          <ProtectedRoute>
+            <OnboardingGate require="incomplete">
+              <OnboardingPage />
+            </OnboardingGate>
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/dashboard"
         element={
           <ProtectedRoute>
-            <DashboardPage />
+            <OnboardingGate require="completed">
+              <DashboardPage />
+            </OnboardingGate>
           </ProtectedRoute>
         }
       />
