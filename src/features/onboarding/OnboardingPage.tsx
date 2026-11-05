@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { OnboardingStep0, type AccountType } from './OnboardingStep0';
 import { OnboardingStep1, type SharedDetails, type ValidDetails } from './OnboardingStep1';
+import { OnboardingStep2 } from './OnboardingStep2';
 import { useDistricts } from './useDistricts';
+import { useRoles } from './useRoles';
 
 export function OnboardingPage() {
   const { user, signOut } = useAuth();
-  const { districts, loading, error } = useDistricts();
+  const districtsState = useDistricts();
+  const rolesState = useRoles();
 
-  const [step, setStep] = useState<0 | 1 | 2>(0);
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
   const [accountType, setAccountType] = useState<AccountType | null>(null);
   const [details, setDetails] = useState<SharedDetails>({
     fullName: '',
@@ -17,8 +20,13 @@ export function OnboardingPage() {
     whatsapp: '',
   });
   const [validDetails, setValidDetails] = useState<ValidDetails | null>(null);
+  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
 
-  const districtName = districts.find((d) => d.id === validDetails?.districtId)?.name;
+  const isMinor = accountType === 'learner_minor';
+  const districtName = districtsState.districts.find((d) => d.id === validDetails?.districtId)?.name;
+  const selectedLabels = selectedRoles.map(
+    (code) => rolesState.roles.find((r) => r.code === code)?.label ?? code,
+  );
 
   return (
     <main className="auth-page">
@@ -36,26 +44,41 @@ export function OnboardingPage() {
             accountType={accountType}
             details={details}
             onChange={setDetails}
-            districts={districts}
-            districtsLoading={loading}
-            districtsError={error}
+            districts={districtsState.districts}
+            districtsLoading={districtsState.loading}
+            districtsError={districtsState.error}
             onBack={() => setStep(0)}
             onContinue={(valid) => {
               setValidDetails(valid);
+              setSelectedRoles((prev) => (isMinor ? ['student'] : prev));
               setStep(2);
             }}
           />
         )}
 
         {step === 2 && (
+          <OnboardingStep2
+            isMinor={isMinor}
+            roles={rolesState.roles}
+            rolesLoading={rolesState.loading}
+            rolesError={rolesState.error}
+            selected={selectedRoles}
+            onChange={setSelectedRoles}
+            onBack={() => setStep(1)}
+            onContinue={() => setStep(3)}
+          />
+        )}
+
+        {step === 3 && (
           <>
-            <h1>Step 2</h1>
+            <h1>Step 3</h1>
             <p>
-              Details captured for <strong>{validDetails?.fullName}</strong>
-              {districtName ? ` in ${districtName}` : ''}. Choosing roles comes next.
+              <strong>{validDetails?.fullName}</strong>
+              {districtName ? `, ${districtName}` : ''}. Roles chosen: {selectedLabels.join(', ')}.
             </p>
+            <p className="field-note">Role-specific forms come next.</p>
             <div className="step-actions">
-              <button type="button" className="secondary-button" onClick={() => setStep(1)}>
+              <button type="button" className="secondary-button" onClick={() => setStep(2)}>
                 Back
               </button>
             </div>
