@@ -10,7 +10,7 @@ const credentialsSchema = z.object({
 });
 
 export function LoginPage() {
-  const { session, signIn } = useAuth();
+  const { session, signIn, signInWithGoogle } = useAuth();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? '/dashboard';
 
@@ -41,6 +41,15 @@ export function LoginPage() {
     }
   }
 
+  async function handleGoogle() {
+    setError(null);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google sign-in failed. Please try again.');
+    }
+  }
+
   return (
     <main className="auth-page">
       <div className="auth-card">
@@ -60,6 +69,12 @@ export function LoginPage() {
             {submitting ? 'Logging in...' : 'Log in'}
           </button>
         </form>
+
+        <div className="auth-divider"><span>or</span></div>
+        <button type="button" className="google-button" onClick={handleGoogle}>
+          Continue with Google
+        </button>
+
         <p className="auth-switch">
           New to EDUCONNECT? <Link to="/register">Create an account</Link>
         </p>
@@ -72,7 +87,7 @@ export function LoginPage() {
 }
 
 export function RegisterPage() {
-  const { session, signUp } = useAuth();
+  const { session, signUp, signInWithGoogle } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -100,6 +115,15 @@ export function RegisterPage() {
       setError(err instanceof Error ? err.message : 'Registration failed. Please try again.');
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleGoogle() {
+    setError(null);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google sign-in failed. Please try again.');
     }
   }
 
@@ -133,6 +157,12 @@ export function RegisterPage() {
             {submitting ? 'Creating account...' : 'Create account'}
           </button>
         </form>
+
+        <div className="auth-divider"><span>or</span></div>
+        <button type="button" className="google-button" onClick={handleGoogle}>
+          Continue with Google
+        </button>
+
         <p className="auth-switch">
           Already registered? <Link to="/login">Log in</Link>
         </p>
