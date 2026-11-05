@@ -5,6 +5,7 @@ import { DashboardPage, LoginPage, RegisterPage } from '../features/auth/AuthPag
 import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/PasswordResetPages';
 import { OnboardingGate } from '../features/onboarding/OnboardingGate';
 import { OnboardingPage } from '../features/onboarding/OnboardingPage';
+import { ProfilePage } from '../features/profile/ProfilePage';
 
 function NotFoundPage() {
   return (
@@ -41,6 +42,16 @@ export default function AppRoutes() {
           <ProtectedRoute>
             <OnboardingGate require="completed">
               <DashboardPage />
+            </OnboardingGate>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings/profile"
+        element={
+          <ProtectedRoute>
+            <OnboardingGate require="completed">
+              <ProfilePage />
             </OnboardingGate>
           </ProtectedRoute>
         }
