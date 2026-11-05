@@ -1,0 +1,63 @@
+.auth-card.wide-card .message-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.auth-card .conversation-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  color: #172b4d;
+  text-decoration: none;
+}
+
+.auth-card .conversation-row.unread {
+  border-color: #2563eb;
+  background: #eff6ff;
+  font-weight: 700;
+}
+
+.auth-card .bubble {
+  display: grid;
+  gap: 4px;
+  max-width: 80%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  font-size: 0.95rem;
+}
+
+.auth-card .bubble.mine {
+  justify-self: end;
+  background: #dbeafe;
+}
+
+.auth-card .bubble-meta {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.auth-card .bubble-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.auth-card .link-button {
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: #2563eb;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-card .bubble-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}

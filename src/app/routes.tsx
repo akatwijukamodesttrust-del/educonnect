@@ -9,6 +9,9 @@ import { ProfilePage } from '../features/profile/ProfilePage';
 import { LearnerLinkPage } from '../features/guardian/LearnerLinkPage';
 import { ParentLinkPage } from '../features/guardian/ParentLinkPage';
 import { VerificationPage } from '../features/admin/VerificationPage';
+import { ReportsPage } from '../features/admin/ReportsPage';
+import { MessagesPage } from '../features/messaging/MessagesPage';
+import { ConversationPage } from '../features/messaging/ConversationPage';
 
 function NotFoundPage() {
   return (
@@ -18,6 +21,14 @@ function NotFoundPage() {
         <p><Link to="/">Back to homepage</Link></p>
       </div>
     </main>
+  );
+}
+
+function Completed({ children }: { children: React.ReactNode }) {
+  return (
+    <ProtectedRoute>
+      <OnboardingGate require="completed">{children}</OnboardingGate>
+    </ProtectedRoute>
   );
 }
 
@@ -39,56 +50,14 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       />
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <OnboardingGate require="completed">
-              <DashboardPage />
-            </OnboardingGate>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/settings/profile"
-        element={
-          <ProtectedRoute>
-            <OnboardingGate require="completed">
-              <ProfilePage />
-            </OnboardingGate>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/settings/guardian"
-        element={
-          <ProtectedRoute>
-            <OnboardingGate require="completed">
-              <LearnerLinkPage />
-            </OnboardingGate>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/settings/link-child"
-        element={
-          <ProtectedRoute>
-            <OnboardingGate require="completed">
-              <ParentLinkPage />
-            </OnboardingGate>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/verification"
-        element={
-          <ProtectedRoute>
-            <OnboardingGate require="completed">
-              <VerificationPage />
-            </OnboardingGate>
-          </ProtectedRoute>
-        }
-      />
+      <Route path="/dashboard" element={<Completed><DashboardPage /></Completed>} />
+      <Route path="/settings/profile" element={<Completed><ProfilePage /></Completed>} />
+      <Route path="/settings/guardian" element={<Completed><LearnerLinkPage /></Completed>} />
+      <Route path="/settings/link-child" element={<Completed><ParentLinkPage /></Completed>} />
+      <Route path="/messages" element={<Completed><MessagesPage /></Completed>} />
+      <Route path="/messages/:id" element={<Completed><ConversationPage /></Completed>} />
+      <Route path="/admin/verification" element={<Completed><VerificationPage /></Completed>} />
+      <Route path="/admin/reports" element={<Completed><ReportsPage /></Completed>} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
