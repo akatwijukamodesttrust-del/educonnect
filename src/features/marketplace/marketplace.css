@@ -1,0 +1,65 @@
+.auth-card.market-wide {
+  max-width: 720px;
+}
+
+.auth-card .market-filters {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.auth-card .market-filter-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.auth-card.market-wide select {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  font: inherit;
+}
+
+.auth-card .market-list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.auth-card .market-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.auth-card .market-item h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #173b70;
+}
+
+.auth-card .market-meta {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.auth-card .market-price {
+  font-weight: 700;
+  color: #172b4d;
+}
+
+.auth-card .market-secondary {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #172b4d;
+}
+
+@media (max-width: 560px) {
+  .auth-card .market-filter-row {
+    grid-template-columns: 1fr;
+  }
+}
