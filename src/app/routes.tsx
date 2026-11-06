@@ -12,6 +12,7 @@ import { VerificationPage } from '../features/admin/VerificationPage';
 import { ReportsPage } from '../features/admin/ReportsPage';
 import { MessagesPage } from '../features/messaging/MessagesPage';
 import { ConversationPage } from '../features/messaging/ConversationPage';
+import { SearchPage } from '../features/search/SearchPage';
 
 function NotFoundPage() {
   return (
@@ -51,6 +52,7 @@ export default function AppRoutes() {
         }
       />
       <Route path="/dashboard" element={<Completed><DashboardPage /></Completed>} />
+      <Route path="/search" element={<Completed><SearchPage /></Completed>} />
       <Route path="/settings/profile" element={<Completed><ProfilePage /></Completed>} />
       <Route path="/settings/guardian" element={<Completed><LearnerLinkPage /></Completed>} />
       <Route path="/settings/link-child" element={<Completed><ParentLinkPage /></Completed>} />
