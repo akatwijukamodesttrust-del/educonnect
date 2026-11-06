@@ -12,6 +12,7 @@ type Listing = {
   category_name: string;
   listing_type: 'product' | 'service';
   price_ugx: number | null;
+  offers_delivery: boolean;
   district_name: string | null;
   seller_username: string | null;
   seller_name: string | null;
@@ -159,6 +160,11 @@ export function MarketplacePage() {
                 {l.listing_type === 'product' ? 'Product' : 'Service'} · {l.category_name}
                 {l.district_name ? ` · ${l.district_name}` : ''}
               </span>
+              {l.listing_type === 'product' && (
+                <span className="market-meta">
+                  {l.offers_delivery ? 'Delivery available' : 'Collection only'}
+                </span>
+              )}
               <span>{l.snippet}</span>
               <span className="market-meta">
                 Seller: {l.seller_name || l.seller_username || 'Member'}
