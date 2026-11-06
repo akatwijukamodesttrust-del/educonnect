@@ -20,14 +20,32 @@ export function ParentLinkPage() {
     }
 
     setSubmitting(true);
-    const { error: rpcError } = await supabase.rpc('request_guardian_link', { p_code: trimmed });
+    const { data, error: rpcError } = await supabase.rpc('request_guardian_link', {
+      p_code: trimmed,
+    });
     setSubmitting(false);
 
     if (rpcError) {
       setError(rpcError.message);
       return;
     }
-    setSent(true);
+
+    if (data === 'ok') {
+      setSent(true);
+      return;
+    }
+
+    if (data === 'locked') {
+      setError('Too many incorrect codes. Please wait an hour and try again.');
+      return;
+    }
+
+    if (data === 'invalid') {
+      setError('That code is invalid or has expired. Ask your child to generate a new one.');
+      return;
+    }
+
+    setError('Something went wrong. Please try again.');
   }
 
   if (sent) {
@@ -35,7 +53,10 @@ export function ParentLinkPage() {
       <main className="auth-page">
         <div className="auth-card">
           <h1>Request sent</h1>
-          <p>An administrator will review your request. You will be able to connect with your child once it is confirmed.</p>
+          <p>
+            An administrator will review your request. You will be able to connect with your
+            child once it is confirmed.
+          </p>
           <p className="auth-switch"><Link to="/dashboard">Back to dashboard</Link></p>
         </div>
       </main>
@@ -46,7 +67,9 @@ export function ParentLinkPage() {
     <main className="auth-page">
       <div className="auth-card">
         <h1>Link my child</h1>
-        <p className="field-note">Enter the 6-digit code your child generated. It works once and expires after 24 hours.</p>
+        <p className="field-note">
+          Enter the 6-digit code your child generated. It works once and expires after 24 hours.
+        </p>
         <form onSubmit={handleSubmit} noValidate>
           <label>
             Link code
