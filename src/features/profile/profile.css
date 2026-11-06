@@ -1,0 +1,27 @@
+.auth-card .profile-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.auth-card .profile-avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 1.4rem;
+}
+
+.auth-card .profile-bio {
+  white-space: pre-wrap;
+  color: #172b4d;
+}
+
+.auth-card .link-as-button {
+  display: inline-block;
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}

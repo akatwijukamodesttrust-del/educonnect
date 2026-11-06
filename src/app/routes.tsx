@@ -6,6 +6,7 @@ import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/Password
 import { OnboardingGate } from '../features/onboarding/OnboardingGate';
 import { OnboardingPage } from '../features/onboarding/OnboardingPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
+import { PublicProfilePage } from '../features/profile/PublicProfilePage';
 import { LearnerLinkPage } from '../features/guardian/LearnerLinkPage';
 import { ParentLinkPage } from '../features/guardian/ParentLinkPage';
 import { VerificationPage } from '../features/admin/VerificationPage';
@@ -41,6 +42,7 @@ export default function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/u/:username" element={<PublicProfilePage />} />
       <Route
         path="/onboarding"
         element={
