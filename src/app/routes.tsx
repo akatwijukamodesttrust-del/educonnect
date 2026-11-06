@@ -15,6 +15,7 @@ import { MessagesPage } from '../features/messaging/MessagesPage';
 import { ConversationPage } from '../features/messaging/ConversationPage';
 import { SearchPage } from '../features/search/SearchPage';
 import { MarketplacePage } from '../features/marketplace/MarketplacePage';
+import { MarketplaceDetailPage } from '../features/marketplace/MarketplaceDetailPage';
 
 function NotFoundPage() {
   return (
@@ -57,6 +58,7 @@ export default function AppRoutes() {
       <Route path="/dashboard" element={<Completed><DashboardPage /></Completed>} />
       <Route path="/search" element={<Completed><SearchPage /></Completed>} />
       <Route path="/marketplace" element={<MarketplacePage />} />
+      <Route path="/marketplace/:id" element={<MarketplaceDetailPage />} />
       <Route path="/settings/profile" element={<Completed><ProfilePage /></Completed>} />
       <Route path="/settings/guardian" element={<Completed><LearnerLinkPage /></Completed>} />
       <Route path="/settings/link-child" element={<Completed><ParentLinkPage /></Completed>} />

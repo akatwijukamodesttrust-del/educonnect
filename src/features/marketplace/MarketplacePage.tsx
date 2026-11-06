@@ -154,7 +154,7 @@ export function MarketplacePage() {
         <div className="market-list">
           {results.map((l) => (
             <article className="market-item" key={l.id}>
-              <h2>{l.title}</h2>
+              <h2><Link to={`/marketplace/${l.id}`}>{l.title}</Link></h2>
               <span className="market-price">{formatPrice(l.price_ugx)}</span>
               <span className="market-meta">
                 {l.listing_type === 'product' ? 'Product' : 'Service'} · {l.category_name}
