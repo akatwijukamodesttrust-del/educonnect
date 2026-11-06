@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import '../auth/auth.css';
 import './search.css';
@@ -19,6 +19,7 @@ type Option = { value: string; label: string };
 const HIDDEN_ROLES = ['admin', 'general'];
 
 export function SearchPage() {
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [role, setRole] = useState('');
   const [districtId, setDistrictId] = useState('');
@@ -26,6 +27,7 @@ export function SearchPage() {
   const [roleLabels, setRoleLabels] = useState<Record<string, string>>({});
   const [districts, setDistricts] = useState<{ id: number; name: string }[]>([]);
   const [results, setResults] = useState<Person[]>([]);
+  const [messageable, setMessageable] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searched, setSearched] = useState(false);
@@ -67,13 +69,37 @@ export function SearchPage() {
       p_limit: 20,
       p_offset: 0,
     });
-    setLoading(false);
     setSearched(true);
     if (rpcError) {
+      setLoading(false);
       setError(rpcError.message);
       return;
     }
-    setResults((data ?? []) as Person[]);
+
+    const people = (data ?? []) as Person[];
+    setResults(people);
+
+    // Ask the server, per person, whether a message is allowed. Only true values show the button.
+    const checks = await Promise.all(
+      people.map(async (p) => {
+        const { data: ok } = await supabase.rpc('can_message_person', { p_user: p.user_id });
+        return ok === true ? p.user_id : null;
+      }),
+    );
+    setMessageable(new Set(checks.filter((id): id is string => id !== null)));
+    setLoading(false);
+  }
+
+  async function startConversation(otherId: string) {
+    setError(null);
+    const { data: conversationId, error: startError } = await supabase.rpc('start_conversation', {
+      p_other: otherId,
+    });
+    if (startError) {
+      setError(startError.message);
+      return;
+    }
+    navigate(`/messages/${conversationId}`);
   }
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -155,6 +181,11 @@ export function SearchPage() {
                 <span className="field-note">Subjects: {p.subjects.join(', ')}</span>
               )}
               {p.district_name && <span className="field-note">{p.district_name}</span>}
+              {messageable.has(p.user_id) && (
+                <button type="button" onClick={() => startConversation(p.user_id)}>
+                  Message
+                </button>
+              )}
             </article>
           ))}
         </div>
