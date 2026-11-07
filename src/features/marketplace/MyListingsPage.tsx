@@ -117,6 +117,9 @@ export function MyListingsPage() {
               <span className="market-meta" role="status">Status: {STATUS_LABELS[l.status]}</span>
 
               <div className="market-actions">
+                {l.status !== 'hidden' && (
+                  <Link to={`/marketplace/${l.id}/edit`}>Edit</Link>
+                )}
                 {ACTIONS[l.status].map((a) => (
                   <button
                     key={a.label}

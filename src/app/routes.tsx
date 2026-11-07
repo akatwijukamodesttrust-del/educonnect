@@ -18,6 +18,7 @@ import { MarketplacePage } from '../features/marketplace/MarketplacePage';
 import { MarketplaceDetailPage } from '../features/marketplace/MarketplaceDetailPage';
 import { MarketplaceNewPage } from '../features/marketplace/MarketplaceNewPage';
 import { MyListingsPage } from '../features/marketplace/MyListingsPage';
+import { EditListingPage } from '../features/marketplace/EditListingPage';
 
 function NotFoundPage() {
   return (
@@ -63,6 +64,7 @@ export default function AppRoutes() {
       <Route path="/marketplace/:id" element={<MarketplaceDetailPage />} />
       <Route path="/marketplace/new" element={<Completed><MarketplaceNewPage /></Completed>} />
       <Route path="/marketplace/mine" element={<Completed><MyListingsPage /></Completed>} />
+      <Route path="/marketplace/:id/edit" element={<Completed><EditListingPage /></Completed>} />
       <Route path="/settings/profile" element={<Completed><ProfilePage /></Completed>} />
       <Route path="/settings/guardian" element={<Completed><LearnerLinkPage /></Completed>} />
       <Route path="/settings/link-child" element={<Completed><ParentLinkPage /></Completed>} />

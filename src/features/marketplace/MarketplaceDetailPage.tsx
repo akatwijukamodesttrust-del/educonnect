@@ -172,7 +172,11 @@ export function MarketplaceDetailPage() {
             {notice && <p className="market-meta" role="status">{notice}</p>}
 
             <div className="market-actions">
-              {listing.is_owner && <p className="market-meta">This is your listing.</p>}
+              {listing.is_owner && (
+                <p className="market-meta">
+                  This is your listing. <Link to={`/marketplace/${listing.id}/edit`}>Edit it</Link>
+                </p>
+              )}
 
               {!listing.is_owner && !session && (
                 <Link to="/login" state={{ from: `/marketplace/${listing.id}` }}>
