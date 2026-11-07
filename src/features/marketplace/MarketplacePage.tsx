@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 import { listingImageUrl } from './listingImages';
+import { SellerLinks } from './SellerLinks';
 import '../auth/auth.css';
 import './marketplace.css';
 
@@ -100,6 +101,7 @@ export function MarketplacePage() {
     <main className="auth-page">
       <div className="auth-card market-wide">
         <h1>Marketplace</h1>
+        <SellerLinks />
 
         <form onSubmit={handleSubmit} noValidate className="market-filters">
           <label>
