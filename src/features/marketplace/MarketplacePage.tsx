@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
+import { listingImageUrl } from './listingImages';
 import '../auth/auth.css';
 import './marketplace.css';
 
@@ -14,6 +15,7 @@ type Listing = {
   price_ugx: number | null;
   offers_delivery: boolean;
   district_name: string | null;
+  cover_path: string | null;
   seller_username: string | null;
   seller_name: string | null;
 };
@@ -154,6 +156,9 @@ export function MarketplacePage() {
         <div className="market-list">
           {results.map((l) => (
             <article className="market-item" key={l.id}>
+              {l.cover_path && (
+                <img className="market-cover" src={listingImageUrl(l.cover_path)} alt="" loading="lazy" />
+              )}
               <h2><Link to={`/marketplace/${l.id}`}>{l.title}</Link></h2>
               <span className="market-price">{formatPrice(l.price_ugx)}</span>
               <span className="market-meta">

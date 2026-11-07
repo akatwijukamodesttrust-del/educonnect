@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
+import { listingImageUrl } from './listingImages';
 import '../auth/auth.css';
 import './marketplace.css';
 
@@ -19,6 +20,7 @@ type ListingDetail = {
   seller_username: string | null;
   seller_name: string | null;
   is_owner: boolean;
+  image_paths: string[];
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -128,6 +130,16 @@ export function MarketplaceDetailPage() {
         {!loading && listing && (
           <>
             <h1>{listing.title}</h1>
+
+            {(listing.image_paths ?? []).length > 0 && (
+              <div className="market-gallery">
+                {(listing.image_paths ?? []).map((p, i) => (
+                  <a key={p} href={listingImageUrl(p)} target="_blank" rel="noreferrer">
+                    <img src={listingImageUrl(p)} alt={`${listing.title} picture ${i + 1}`} loading="lazy" />
+                  </a>
+                ))}
+              </div>
+            )}
 
             {STATUS_LABELS[listing.status] && (
               <p className="market-meta" role="status">{STATUS_LABELS[listing.status]}</p>
