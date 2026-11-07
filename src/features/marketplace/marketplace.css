@@ -151,3 +151,29 @@
   border-radius: 6px;
   border: 1px solid #cbd5e1;
 }
+/* Show pictures whole, in their own proportions (no cropping) */
+.auth-card .market-cover {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+}
+
+.auth-card .market-gallery {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  align-items: start;
+}
+
+.auth-card .market-gallery img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.auth-card .market-thumb img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
