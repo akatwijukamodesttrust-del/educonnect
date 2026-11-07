@@ -29,6 +29,9 @@ begin
   values (seller, 'stationery_dealer')
   on conflict do nothing;
 
+  -- Start from a clean slate (rolled back at the end, real data is untouched)
+  delete from public.listings where seller_id = seller;
+
   set local role authenticated;
 
   -- 1. A confirmed learner under 18 cannot sell
