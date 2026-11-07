@@ -82,3 +82,20 @@
   gap: 10px;
   margin-top: 16px;
 }
+.auth-card.market-wide textarea {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.auth-card label.market-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-card label.market-checkbox input {
+  width: auto;
+  padding: 0;
+}
