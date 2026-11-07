@@ -1,7 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { supabase } from '../../lib/supabase';
+import { useAuth } from '../auth/AuthContext';
+import { ALLOWED_TYPES, MAX_IMAGES, checkImageFile, uploadListingImage } from './listingImages';
 import '../auth/auth.css';
 import './marketplace.css';
 
@@ -30,9 +32,13 @@ const listingSchema = z.object({
 });
 
 type Option = { id: number; name: string };
+type Picture = { key: string; file: File; url: string };
 
 export function MarketplaceNewPage() {
   const navigate = useNavigate();
+  const { session } = useAuth();
+  const userId = session?.user.id ?? null;
+
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [categories, setCategories] = useState<Option[]>([]);
   const [districts, setDistricts] = useState<Option[]>([]);
@@ -45,8 +51,13 @@ export function MarketplaceNewPage() {
   const [districtId, setDistrictId] = useState('');
   const [offersDelivery, setOffersDelivery] = useState(false);
 
+  const [pictures, setPictures] = useState<Picture[]>([]);
+  const picturesRef = useRef<Picture[]>([]);
+  picturesRef.current = pictures;
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [createdId, setCreatedId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -73,8 +84,50 @@ export function MarketplaceNewPage() {
 
     return () => {
       active = false;
+      picturesRef.current.forEach((p) => URL.revokeObjectURL(p.url));
     };
   }, []);
+
+  function handleFiles(e: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    setError(null);
+
+    const accepted: Picture[] = [];
+    let problem: string | null = null;
+
+    for (const file of files) {
+      const fileProblem = checkImageFile(file);
+      if (fileProblem) {
+        problem = fileProblem;
+        continue;
+      }
+      if (pictures.length + accepted.length >= MAX_IMAGES) {
+        problem = `You can add at most ${MAX_IMAGES} pictures.`;
+        break;
+      }
+      accepted.push({ key: crypto.randomUUID(), file, url: URL.createObjectURL(file) });
+    }
+
+    if (accepted.length > 0) setPictures((prev) => [...prev, ...accepted]);
+    if (problem) setError(problem);
+  }
+
+  function removePicture(key: string) {
+    setPictures((prev) => {
+      const gone = prev.find((p) => p.key === key);
+      if (gone) URL.revokeObjectURL(gone.url);
+      return prev.filter((p) => p.key !== key);
+    });
+  }
+
+  function makeCover(key: string) {
+    setPictures((prev) => {
+      const chosen = prev.find((p) => p.key === key);
+      if (!chosen) return prev;
+      return [chosen, ...prev.filter((p) => p.key !== key)];
+    });
+  }
 
   async function submit(status: 'active' | 'draft') {
     setError(null);
@@ -96,13 +149,36 @@ export function MarketplaceNewPage() {
       p_status: status,
       p_offers_delivery: parsed.data.listingType === 'product' && offersDelivery,
     });
-    setSaving(false);
 
     if (rpcError) {
+      setSaving(false);
       setError(rpcError.message);
       return;
     }
-    navigate(`/marketplace/${data}`);
+
+    const listingId = String(data);
+    const failures: string[] = [];
+
+    if (userId) {
+      // Sequential, so the first picture gets the lowest order and becomes the cover.
+      for (const picture of pictures) {
+        try {
+          await uploadListingImage(userId, listingId, picture.file);
+        } catch (err) {
+          failures.push(err instanceof Error ? err.message : 'A picture failed to upload.');
+        }
+      }
+    }
+    setSaving(false);
+
+    if (failures.length > 0) {
+      setCreatedId(listingId);
+      setError(
+        `Your listing was saved, but ${failures.length} picture(s) could not be uploaded. ${failures[0]}`,
+      );
+      return;
+    }
+    navigate(`/marketplace/${listingId}`);
   }
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -124,6 +200,20 @@ export function MarketplaceNewPage() {
           </p>
           <p className="auth-switch">
             <Link to="/marketplace">Back to marketplace</Link>
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (createdId) {
+    return (
+      <main className="auth-page">
+        <div className="auth-card market-wide">
+          <h1>Listing saved</h1>
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <p className="auth-switch">
+            <Link to={`/marketplace/${createdId}`}>View your listing</Link>
           </p>
         </div>
       </main>
@@ -206,6 +296,47 @@ export function MarketplaceNewPage() {
               ))}
             </select>
           </label>
+
+          <label>
+            Pictures (optional, up to {MAX_IMAGES}. The first is the cover.)
+            <input
+              type="file"
+              accept={ALLOWED_TYPES.join(',')}
+              multiple
+              disabled={pictures.length >= MAX_IMAGES || saving}
+              onChange={handleFiles}
+            />
+          </label>
+
+          {pictures.length > 0 && (
+            <div className="market-thumbs">
+              {pictures.map((p, index) => (
+                <div className="market-thumb" key={p.key}>
+                  <img src={p.url} alt={`Picture ${index + 1}`} />
+                  {index === 0 ? (
+                    <span className="market-thumb-cover">Cover</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="market-secondary"
+                      disabled={saving}
+                      onClick={() => makeCover(p.key)}
+                    >
+                      Make cover
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="market-secondary"
+                    disabled={saving}
+                    onClick={() => removePicture(p.key)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
 
           {error && <p className="auth-error" role="alert">{error}</p>}
 
