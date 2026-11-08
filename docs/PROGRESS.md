@@ -5,7 +5,7 @@ Last updated: after the marketplace, admin listing controls and dashboard links 
 ## Completed
 
 - Phase 1: Project audit and foundation. Vite, React, TypeScript, Git and GitHub.
-- Phase 3 (partial): Supabase connected. Migrations 0001 to 0014 applied. RLS and function tests pass. Column-level grants verified.
+- Phase 3 (partial): Supabase connected. Migrations 0001 to 0015 applied. RLS and function tests pass. Column-level grants verified.
 - Phase 4: Authentication. Email sign-up with verification, login, logout, protected routes, forgot password, reset password, Continue with Google, clear messages for wrong password and existing accounts.
 - Onboarding: account type (learner under 18, guardian, adult professional), shared details, multi-role selection, role-specific forms, saved in one call to `complete_onboarding`.
 - Profile page (`/settings/profile`): username (optional), full name, bio.
@@ -44,10 +44,11 @@ Last updated: after the marketplace, admin listing controls and dashboard links 
 - 0012_listing_delivery: delivery flag on product listings.
 - 0013_listing_images: `listing-images` bucket and storage rules, `listing_images` table, add, remove and cover functions, picture fields in the reads.
 - 0014_admin_listing_controls: verified, flag and suspend columns, `suspended` status, admin list, flag, suspend, restore, verify and delete functions, admin delete rule for picture files.
+- 0015_suspend_closes_reports: suspending a listing also closes its open reports (deleting already removes them).
 
 ## Next
 
-1. Close the loop between reports and admin actions: acting on a listing from `/admin/listings` (suspend or delete) should also close its open reports (small migration 0015).
+1. Homepage with the logo and a live listings feed, then hosting on Cloudflare Pages, reactions and comments, a personalised feed, sharing with link previews, and Cloudflare R2 for pictures.
 2. Schools and businesses directory: organizations, owners and staff, admin verification before public listing, link listings through `organization_id`. Learners under 18 can never be members.
 3. Jobs and internships.
 4. Remaining launch blockers (see checklist), including custom SMTP for auth emails.
@@ -80,6 +81,6 @@ Last updated: after the marketplace, admin listing controls and dashboard links 
 - [x] Search and listings exclude restricted learners in the database
 - [ ] Minor status verification
 - [ ] Automated scanning of listing pictures
-- [ ] Reports close automatically when an admin acts on the listing (0015)
+- [x] Reports close automatically when an admin suspends a listing (0015)
 - [ ] Hosting on Cloudflare Pages, with production Supabase redirect URLs
 - [ ] Docs completed: SRS, DATABASE, API, SECURITY, DEPLOYMENT
