@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { z } from 'zod';
 import { useAuth } from './AuthContext';
+import { DashboardLinks } from './DashboardLinks';
 import './auth.css';
 
 const credentialsSchema = z.object({
@@ -189,6 +190,7 @@ export function DashboardPage() {
       <div className="auth-card">
         <h1>Your dashboard</h1>
         <p>Signed in as <strong>{user?.email}</strong></p>
+        <DashboardLinks />
         {error && <p className="auth-error" role="alert">{error}</p>}
         <button type="button" onClick={handleSignOut}>Sign out</button>
         <p className="auth-switch"><Link to="/">Back to homepage</Link></p>

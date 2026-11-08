@@ -1,0 +1,17 @@
+.auth-card .dash-links {
+  margin: 16px 0;
+  text-align: left;
+}
+
+.auth-card .dash-links h2 {
+  margin: 14px 0 6px;
+  font-size: 1rem;
+  color: #172b4d;
+}
+
+.auth-card .dash-links ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
