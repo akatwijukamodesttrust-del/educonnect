@@ -177,3 +177,8 @@
   aspect-ratio: auto;
   object-fit: contain;
 }
+.verified-badge {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 6px;
+}

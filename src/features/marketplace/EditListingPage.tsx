@@ -80,7 +80,7 @@ export function EditListingPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [pictureError, setPictureError] = useState<string | null>(null);
 
-  const locked = listing?.status === 'hidden';
+  const locked = listing?.status === 'hidden' || listing?.status === 'suspended';
 
   const loadImages = useCallback(async () => {
     if (!id) return;

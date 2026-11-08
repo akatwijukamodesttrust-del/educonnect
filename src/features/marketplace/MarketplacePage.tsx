@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 import { listingImageUrl } from './listingImages';
 import { SellerLinks } from './SellerLinks';
+import { VerifiedBadge } from './VerifiedBadge';
 import '../auth/auth.css';
 import './marketplace.css';
 
@@ -17,6 +18,7 @@ type Listing = {
   offers_delivery: boolean;
   district_name: string | null;
   cover_path: string | null;
+  is_verified: boolean;
   seller_username: string | null;
   seller_name: string | null;
 };
@@ -161,7 +163,7 @@ export function MarketplacePage() {
               {l.cover_path && (
                 <img className="market-cover" src={listingImageUrl(l.cover_path)} alt="" loading="lazy" />
               )}
-              <h2><Link to={`/marketplace/${l.id}`}>{l.title}</Link></h2>
+              <h2><Link to={`/marketplace/${l.id}`}>{l.title}</Link>{l.is_verified && <VerifiedBadge />}</h2>
               <span className="market-price">{formatPrice(l.price_ugx)}</span>
               <span className="market-meta">
                 {l.listing_type === 'product' ? 'Product' : 'Service'} · {l.category_name}

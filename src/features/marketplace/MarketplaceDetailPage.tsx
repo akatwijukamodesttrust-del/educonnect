@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 import { listingImageUrl } from './listingImages';
+import { VerifiedBadge } from './VerifiedBadge';
 import '../auth/auth.css';
 import './marketplace.css';
 
@@ -21,11 +22,14 @@ type ListingDetail = {
   seller_name: string | null;
   is_owner: boolean;
   image_paths: string[];
+  is_verified: boolean;
+  suspension_reason: string | null;
 };
 
 const STATUS_LABELS: Record<string, string> = {
   draft: 'Draft. Buyers cannot see this listing.',
   hidden: 'Hidden by an administrator.',
+  suspended: 'Suspended by an administrator. Buyers cannot see this listing.',
   sold: 'Marked as sold.',
   ended: 'This listing has ended.',
 };
@@ -129,7 +133,7 @@ export function MarketplaceDetailPage() {
 
         {!loading && listing && (
           <>
-            <h1>{listing.title}</h1>
+            <h1>{listing.title}{listing.is_verified && <VerifiedBadge />}</h1>
 
             {(listing.image_paths ?? []).length > 0 && (
               <div className="market-gallery">
@@ -145,6 +149,9 @@ export function MarketplaceDetailPage() {
               <p className="market-meta" role="status">{STATUS_LABELS[listing.status]}</p>
             )}
 
+            {listing.status === 'suspended' && listing.suspension_reason && (
+              <p className="market-meta">Reason: {listing.suspension_reason}</p>
+            )}
             <p className="market-price">{formatPrice(listing.price_ugx)}</p>
             <p className="market-meta">
               {listing.listing_type === 'product' ? 'Product' : 'Service'} · {listing.category_name}

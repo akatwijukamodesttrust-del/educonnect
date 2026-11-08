@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { listingImageUrl } from './listingImages';
+import { VerifiedBadge } from './VerifiedBadge';
 import '../auth/auth.css';
 import './marketplace.css';
 
@@ -13,8 +14,10 @@ type MyListing = {
   price_ugx: number | null;
   offers_delivery: boolean;
   district_name: string | null;
-  status: 'draft' | 'active' | 'sold' | 'ended' | 'hidden';
+  status: 'draft' | 'active' | 'sold' | 'ended' | 'hidden' | 'suspended';
   cover_path: string | null;
+  is_verified: boolean;
+  suspension_reason: string | null;
 };
 
 type StatusAction = { label: string; status: 'active' | 'sold' | 'ended' };
@@ -25,6 +28,7 @@ const STATUS_LABELS: Record<MyListing['status'], string> = {
   sold: 'Sold',
   ended: 'Ended',
   hidden: 'Hidden by an administrator',
+  suspended: 'Suspended by an administrator',
 };
 
 const ACTIONS: Record<MyListing['status'], StatusAction[]> = {
@@ -39,6 +43,7 @@ const ACTIONS: Record<MyListing['status'], StatusAction[]> = {
   sold: [{ label: 'Reactivate', status: 'active' }],
   ended: [{ label: 'Reactivate', status: 'active' }],
   hidden: [],
+  suspended: [],
 };
 
 function formatPrice(price: number | null) {
@@ -108,7 +113,7 @@ export function MyListingsPage() {
               {l.cover_path && (
                 <img className="market-cover" src={listingImageUrl(l.cover_path)} alt="" loading="lazy" />
               )}
-              <h2><Link to={`/marketplace/${l.id}`}>{l.title}</Link></h2>
+              <h2><Link to={`/marketplace/${l.id}`}>{l.title}</Link>{l.is_verified && <VerifiedBadge />}</h2>
               <span className="market-price">{formatPrice(l.price_ugx)}</span>
               <span className="market-meta">
                 {l.listing_type === 'product' ? 'Product' : 'Service'} &middot; {l.category_name}
@@ -117,7 +122,7 @@ export function MyListingsPage() {
               <span className="market-meta" role="status">Status: {STATUS_LABELS[l.status]}</span>
 
               <div className="market-actions">
-                {l.status !== 'hidden' && (
+                {l.status !== 'hidden' && l.status !== 'suspended' && (
                   <Link to={`/marketplace/${l.id}/edit`}>Edit</Link>
                 )}
                 {ACTIONS[l.status].map((a) => (
@@ -131,9 +136,9 @@ export function MyListingsPage() {
                     {a.label}
                   </button>
                 ))}
-                {l.status === 'hidden' && (
+                {(l.status === 'hidden' || l.status === 'suspended') && (
                   <span className="market-meta">
-                    An administrator hid this listing, so it cannot be changed.
+                    {l.status === 'suspended' && l.suspension_reason ? `Suspended by an administrator: ${l.suspension_reason}` : 'An administrator hid this listing, so it cannot be changed.'}
                   </span>
                 )}
               </div>
