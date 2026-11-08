@@ -209,6 +209,10 @@ export function AdminListingsPage() {
       <div className="auth-card market-wide">
         <h1>Listings admin</h1>
 
+        <p className="market-meta">
+          <Link to="/admin/listing-reports">Go to listing reports</Link>
+        </p>
+
         <form onSubmit={handleSearch} noValidate className="market-filters">
           <label>
             Search by title, seller username or email
