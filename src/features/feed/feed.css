@@ -1,0 +1,217 @@
+.brand-logo {
+  height: 46px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.welcome-actions a {
+  background: white;
+  color: #173b70;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 9px 14px;
+  border-radius: 7px;
+}
+
+.welcome-actions a.welcome-secondary {
+  background: transparent;
+  color: white;
+  border: 1px solid #ffffff80;
+}
+
+.create-post .post-placeholder {
+  text-decoration: none;
+  display: block;
+}
+
+.feed-title {
+  font-size: 15px;
+  margin: 16px 0 4px;
+}
+
+.feed-title a {
+  color: #172b4d;
+  text-decoration: none;
+}
+
+.feed-title a:hover {
+  color: #2563eb;
+}
+
+.feed-price {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #173b70;
+}
+
+.feed-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #e7edf5;
+  margin: 0 0 4px;
+}
+
+.feed-delivery {
+  display: block;
+  font-size: 10px;
+  color: #8492a6;
+  margin-top: 10px;
+}
+
+.post-actions a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.feed-message {
+  background: white;
+  border: 1px solid #e7edf5;
+  border-radius: 12px;
+  padding: 20px;
+  font-size: 12px;
+  color: #8492a6;
+  margin-bottom: 15px;
+}
+
+.feed-message.error {
+  color: #b91c1c;
+}
+
+.feed-more {
+  display: block;
+  margin: 0 auto 20px;
+  border: 1px solid #2563eb;
+  background: white;
+  color: #2563eb;
+  border-radius: 7px;
+  padding: 10px 18px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.feed-more:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* Two-column homepage: Discover sidebar and main feed */
+.page-layout {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+/* Balanced two-column layout: Discover sidebar + feed fill the page */
+.page-layout {
+  max-width: 1600px;
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.page-layout .feed-column {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+/* Tablets: two columns, slightly narrower sidebar */
+@media (max-width: 1100px) {
+  .page-layout {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+
+/* Phones: feed only. The sidebar is hidden; the category cards in the feed replace it. */
+@media (max-width: 700px) {
+  .page-layout {
+    display: block;
+  }
+
+  .page-layout .left-sidebar {
+    display: none;
+  }
+}
+
+/* One centred column. The Discover sidebar is now a slide-in menu drawer. */
+.page-layout {
+  display: block;
+  max-width: 1200px;
+}
+
+.mobile-menu {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.mobile-menu:hover {
+  background: #f0f4fa;
+}
+
+.page-layout .left-sidebar {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 290px;
+  max-width: 85vw;
+  background: white;
+  border-right: 1px solid #e7edf5;
+  padding: 14px 14px 24px;
+  overflow-y: auto;
+  z-index: 40;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 0.22s ease, visibility 0.22s;
+}
+
+.page-layout .left-sidebar.open {
+  transform: none;
+  visibility: visible;
+  box-shadow: 8px 0 30px #0f172a30;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #0f172a73;
+  z-index: 30;
+}
+
+.menu-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #52647d;
+}
+
+.menu-close:hover {
+  background: #f0f4fa;
+}
+
+a.side-link {
+  text-decoration: none;
+}

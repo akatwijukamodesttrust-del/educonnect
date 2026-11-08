@@ -1,100 +1,153 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import type { LucideIcon } from 'lucide-react';
 import {
   GraduationCap, Search, Bell, MessageCircle, Home,
   Users, BookOpen, School, Briefcase, ShoppingBag,
-  MapPin, Heart, MessageSquare, Share2, Plus,
-  ChevronRight, Menu
+  ChevronRight, Menu, X, User, LayoutDashboard, Info, LifeBuoy, Shield, FileText, LogIn
 } from 'lucide-react';
-import './App.css';
+import { useAuth } from './features/auth/AuthContext';
 
-const categories = [
+import logo from './assets/logo.svg';
+import './App.css';
+import './features/feed/feed.css';
+import { HomeFeed } from './features/feed/HomeFeed';
+
+type Category = { name: string; icon: LucideIcon; description: string; to?: string };
+
+const categories: Category[] = [
   { name: 'Teachers', icon: GraduationCap, description: 'Connect with educators' },
   { name: 'Tutors', icon: BookOpen, description: 'Find learning support' },
   { name: 'Schools', icon: School, description: 'Explore institutions' },
-  { name: 'Marketplace', icon: ShoppingBag, description: 'Educational supplies' },
+  { name: 'Marketplace', icon: ShoppingBag, description: 'Educational supplies', to: '/marketplace' },
   { name: 'Jobs', icon: Briefcase, description: 'Explore opportunities' },
 ];
 
-const posts = [
-  {
-    name: 'Sarah Namutebi',
-    role: 'Biology Teacher',
-    location: 'Kampala, Uganda',
-    time: '2 hours ago',
-    initials: 'SN',
-    content: 'Teaching Biology becomes more meaningful when learners connect classroom concepts to the world around them. Today, we explored plant adaptations using examples from our local environment.',
-    tag: 'Biology Education',
-    likes: 24,
-    comments: 6,
-  },
-  {
-    name: 'David Kato',
-    role: 'Education Professional',
-    location: 'Wakiso, Uganda',
-    time: '5 hours ago',
-    initials: 'DK',
-    content: 'A good teacher does more than deliver content. We create opportunities for learners to investigate, question, collaborate and discover solutions to real-life challenges.',
-    tag: 'Teaching & Learning',
-    likes: 18,
-    comments: 4,
-  },
-];
-
 function App() {
+  const navigate = useNavigate();
+  const { session } = useAuth();
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('Home');
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  function choose(category: Category) {
+    if (category.to) {
+      navigate(category.to);
+      return;
+    }
+    setActiveCategory(category.name);
+  }
+
+  function handleSearchSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+  }
 
   return (
     <div className="app">
       <header className="topbar">
-        <a className="brand" href="#">
-          <div className="brand-icon"><GraduationCap size={27} /></div>
+        <Link className="brand" to="/">
+          <img className="brand-logo" src={logo} alt="EDUCONNECT logo" />
           <div>
             <strong>EDUCONNECT</strong>
             <span>Connecting Education</span>
           </div>
-        </a>
+        </Link>
 
-        <div className="search-box">
+        <form className="search-box" onSubmit={handleSearchSubmit}>
           <Search size={19} />
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search teachers, tutors, schools, jobs..."
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setActiveCategory('Home');
+            }}
+            placeholder="Search listings, suppliers, services..."
+            aria-label="Search listings"
           />
-        </div>
+        </form>
 
         <div className="header-actions">
-          <button aria-label="Notifications"><Bell /></button>
-          <button aria-label="Messages"><MessageCircle /></button>
-          <Link className="login-button" to="/login">Log in</Link>
-          <Link className="register-button" to="/register">Join EDUCONNECT</Link>
+          <button aria-label="Notifications" title="Notifications are coming soon" disabled>
+            <Bell />
+          </button>
+          <button aria-label="Messages" onClick={() => navigate('/messages')}>
+            <MessageCircle />
+          </button>
+          {session ? (
+            <Link className="register-button" to="/dashboard">Dashboard</Link>
+          ) : (
+            <>
+              <Link className="login-button" to="/login">Log in</Link>
+              <Link className="register-button" to="/register">Join EDUCONNECT</Link>
+            </>
+          )}
         </div>
-        <button className="mobile-menu" aria-label="Open menu"><Menu /></button>
+        <button className="mobile-menu" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu /></button>
       </header>
 
       <main className="page-layout">
-        <aside className="left-sidebar">
+        {menuOpen && <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />}
+        <aside
+          className={`left-sidebar${menuOpen ? ' open' : ''}`}
+          onClick={(e) => { if ((e.target as HTMLElement).closest('button, a')) setMenuOpen(false); }}
+        >
+          <button type="button" className="menu-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X size={20} /></button>
           <div className="sidebar-heading">DISCOVER</div>
           <button className={`side-link ${activeCategory === 'Home' ? 'active' : ''}`} onClick={() => setActiveCategory('Home')}>
             <Home /> Home
           </button>
-          {categories.map(({ name, icon: Icon }) => (
-            <button key={name} className={`side-link ${activeCategory === name ? 'active' : ''}`} onClick={() => setActiveCategory(name)}>
-              <Icon /> {name}
-            </button>
-          ))}
+          {categories.map((category) => {
+            const Icon = category.icon;
+            return (
+              <button
+                key={category.name}
+                className={`side-link ${activeCategory === category.name ? 'active' : ''}`}
+                onClick={() => choose(category)}
+              >
+                <Icon /> {category.name}
+              </button>
+            );
+          })}
 
           <div className="sidebar-divider" />
           <div className="sidebar-heading">YOUR NETWORK</div>
-          <button className="side-link"><Users /> Connections</button>
-          <button className="side-link"><MessageCircle /> Messages</button>
+          <button className={`side-link ${activeCategory === 'Connections' ? 'active' : ''}`} onClick={() => setActiveCategory('Connections')}>
+            <Users /> Connections
+          </button>
+          <button className="side-link" onClick={() => navigate('/messages')}>
+            <MessageCircle /> Messages
+          </button>
+
+          <div className="sidebar-divider" />
+          <div className="sidebar-heading">ACCOUNT</div>
+          {session ? (
+            <>
+              <Link className="side-link" to="/dashboard"><LayoutDashboard /> Dashboard</Link>
+              <Link className="side-link" to="/settings/profile"><User /> Profile and settings</Link>
+            </>
+          ) : (
+            <>
+              <Link className="side-link" to="/login"><LogIn /> Log in</Link>
+              <Link className="side-link" to="/register"><User /> Join EDUCONNECT</Link>
+            </>
+          )}
+
+          <div className="sidebar-divider" />
+          <div className="sidebar-heading">MORE</div>
+          <button className="side-link" onClick={() => setActiveCategory('About EDUCONNECT')}><Info /> About</button>
+          <button className="side-link" onClick={() => setActiveCategory('Help')}><LifeBuoy /> Help</button>
+          <button className="side-link" onClick={() => setActiveCategory('Privacy Policy')}><Shield /> Privacy Policy</button>
+          <button className="side-link" onClick={() => setActiveCategory('Terms')}><FileText /> Terms</button>
 
           <div className="sidebar-note">
             <GraduationCap size={25} />
             <strong>Grow your future.</strong>
             <p>Connect with people and opportunities across education.</p>
+          </div>
+
+          <div className="footer-note">
+            About EDUCONNECT &middot; Help &middot; Privacy &middot; Terms
+            <br /><br />&copy; 2026 EDUCONNECT
           </div>
         </aside>
 
@@ -104,83 +157,61 @@ function App() {
               <span className="eyebrow">YOUR EDUCATION NETWORK</span>
               <h1>Welcome to EDUCONNECT.</h1>
               <p>Discover people, share ideas and find opportunities in education.</p>
+              <div className="welcome-actions">
+                {!session && <Link to="/register">Join EDUCONNECT</Link>}
+                <Link className={session ? '' : 'welcome-secondary'} to="/marketplace">
+                  Browse the marketplace
+                </Link>
+              </div>
             </div>
             <div className="welcome-icon"><GraduationCap size={48} /></div>
           </div>
 
           <div className="quick-categories">
-            {categories.map(({ name, icon: Icon, description }) => (
-              <button key={name} className="category-card" onClick={() => setActiveCategory(name)}>
-                <div className="category-icon"><Icon size={23} /></div>
-                <strong>{name}</strong>
-                <span>{description}</span>
-                <ChevronRight className="category-arrow" size={17} />
-              </button>
-            ))}
+            {categories.map((category) => {
+              const Icon = category.icon;
+              return (
+                <button key={category.name} className="category-card" onClick={() => choose(category)}>
+                  <div className="category-icon"><Icon size={23} /></div>
+                  <strong>{category.name}</strong>
+                  <span>{category.description}</span>
+                  <ChevronRight className="category-arrow" size={17} />
+                </button>
+              );
+            })}
           </div>
 
-          <div className="section-title">
-            <div>
-              <h2>{activeCategory === 'Home' ? 'Community feed' : activeCategory}</h2>
-              <p>Ideas and updates from the education community</p>
-            </div>
-            <button className="text-button">Explore <ChevronRight size={16} /></button>
-          </div>
-
-          <div className="create-post">
-            <div className="avatar own-avatar">U</div>
-            <button className="post-placeholder">Share something with the education community...</button>
-            <button className="post-add"><Plus size={19} /></button>
-          </div>
-
-          {posts
-            .filter(post => !search || `${post.name} ${post.role} ${post.content} ${post.tag}`.toLowerCase().includes(search.toLowerCase()))
-            .map((post) => (
-              <article className="post-card" key={post.name}>
-                <div className="post-header">
-                  <div className="avatar">{post.initials}</div>
-                  <div className="post-author">
-                    <strong>{post.name}</strong>
-                    <span>{post.role} · {post.location}</span>
-                    <small>{post.time}</small>
-                  </div>
-                  <button className="more-button">•••</button>
+          {activeCategory === 'Home' ? (
+            <>
+              <div className="section-title">
+                <div>
+                  <h2>Latest on the marketplace</h2>
+                  <p>The newest listings from sellers across Uganda</p>
                 </div>
-                <p className="post-content">{post.content}</p>
-                <span className="post-tag">{post.tag}</span>
-                <div className="post-stats">{post.likes} likes <span>{post.comments} comments</span></div>
-                <div className="post-actions">
-                  <button><Heart size={18} /> Like</button>
-                  <button><MessageSquare size={18} /> Comment</button>
-                  <button><Share2 size={18} /> Share</button>
+                <Link className="text-button" to="/marketplace">
+                  Explore <ChevronRight size={16} />
+                </Link>
+              </div>
+              <HomeFeed search={search} />
+            </>
+          ) : (
+            <>
+              <div className="section-title">
+                <div>
+                  <h2>{activeCategory}</h2>
+                  <p>This part of EDUCONNECT is on its way</p>
                 </div>
-              </article>
-            ))}
+              </div>
+              <p className="feed-message">
+                {activeCategory} is coming soon. For now you can browse the{' '}
+                <Link to="/marketplace">marketplace</Link> or go back to the{' '}
+                <button type="button" className="text-button" onClick={() => setActiveCategory('Home')}>
+                  home feed
+                </button>.
+              </p>
+            </>
+          )}
         </section>
-
-        <aside className="right-sidebar">
-          <div className="panel">
-            <h3>Explore EDUCONNECT</h3>
-            <p>Everything education, connected in one place.</p>
-            {categories.map(({ name, icon: Icon }) => (
-              <button className="explore-link" key={name} onClick={() => setActiveCategory(name)}>
-                <Icon size={19} /> <span>{name}</span><ChevronRight size={16} />
-              </button>
-            ))}
-          </div>
-
-          <div className="panel location-panel">
-            <MapPin size={22} />
-            <h3>Education across Uganda</h3>
-            <p>Discover educators, institutions and opportunities in your district.</p>
-            <button className="outline-button">Explore locations</button>
-          </div>
-
-          <div className="footer-note">
-            About EDUCONNECT · Help · Privacy · Terms
-            <br /><br />© 2026 EDUCONNECT
-          </div>
-        </aside>
       </main>
     </div>
   );
