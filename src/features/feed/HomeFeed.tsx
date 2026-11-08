@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ChevronRight, Heart, MessageCircle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 import { listingImageUrl } from '../marketplace/listingImages';
@@ -22,6 +22,17 @@ type FeedItem = {
   cover_path: string | null;
   is_verified: boolean;
 };
+
+type Engagement = { likes: number; comments: number; liked: boolean };
+
+type EngagementRow = {
+  listing_id: string;
+  like_count: number | string;
+  comment_count: number | string;
+  i_liked: boolean;
+};
+
+const NO_ENGAGEMENT: Engagement = { likes: 0, comments: 0, liked: false };
 
 const PAGE_SIZE = 10;
 
@@ -58,6 +69,9 @@ export function HomeFeed({ search }: { search: string }) {
   const [query, setQuery] = useState('');
   const [canSell, setCanSell] = useState(false);
   const requestId = useRef(0);
+  const navigate = useNavigate();
+  const [engagement, setEngagement] = useState<Record<string, Engagement>>({});
+  const busyLikes = useRef<Set<string>>(new Set());
 
   // Wait briefly after typing before searching
   useEffect(() => {
@@ -79,6 +93,49 @@ export function HomeFeed({ search }: { search: string }) {
     };
   }, [userId]);
 
+  async function loadEngagement(ids: string[]) {
+    if (ids.length === 0) return;
+    const { data } = await supabase.rpc('get_listing_engagement', { p_ids: ids });
+    const rows = (data ?? []) as EngagementRow[];
+    setEngagement((prev) => {
+      const next = { ...prev };
+      for (const r of rows) {
+        next[r.listing_id] = {
+          likes: Number(r.like_count),
+          comments: Number(r.comment_count),
+          liked: r.i_liked,
+        };
+      }
+      return next;
+    });
+  }
+
+  async function toggleLike(listingId: string) {
+    if (!userId) {
+      navigate('/login');
+      return;
+    }
+    if (busyLikes.current.has(listingId)) return;
+    busyLikes.current.add(listingId);
+
+    const before = engagement[listingId] ?? NO_ENGAGEMENT;
+    const after: Engagement = {
+      ...before,
+      liked: !before.liked,
+      likes: Math.max(0, before.likes + (before.liked ? -1 : 1)),
+    };
+    setEngagement((prev) => ({ ...prev, [listingId]: after }));
+
+    const { error: likeError } = await supabase.rpc('set_listing_reaction', {
+      p_listing: listingId,
+      p_liked: after.liked,
+    });
+    busyLikes.current.delete(listingId);
+    if (likeError) {
+      setEngagement((prev) => ({ ...prev, [listingId]: before }));
+    }
+  }
+
   async function load(q: string, offset: number) {
     const id = ++requestId.current;
     setLoading(true);
@@ -99,6 +156,7 @@ export function HomeFeed({ search }: { search: string }) {
     const rows = (data ?? []) as FeedItem[];
     setItems((prev) => (offset === 0 ? rows : [...prev, ...rows]));
     setHasMore(rows.length === PAGE_SIZE);
+    void loadEngagement(rows.map((r) => r.id));
   }
 
   useEffect(() => {
@@ -128,6 +186,7 @@ export function HomeFeed({ search }: { search: string }) {
 
       {items.map((l) => {
         const seller = l.seller_name || l.seller_username || 'Member';
+        const eng = engagement[l.id] ?? NO_ENGAGEMENT;
         return (
           <article className="post-card" key={l.id}>
             <div className="post-header">
@@ -163,6 +222,18 @@ export function HomeFeed({ search }: { search: string }) {
             )}
 
             <div className="post-actions">
+              <button
+                type="button"
+                className={`like-button${eng.liked ? ' liked' : ''}`}
+                aria-pressed={eng.liked}
+                aria-label={eng.liked ? 'Remove your like' : 'Like this listing'}
+                onClick={() => void toggleLike(l.id)}
+              >
+                <Heart size={16} /> {eng.likes}
+              </button>
+              <Link className="comment-link" to={`/marketplace/${l.id}`} aria-label="View comments">
+                <MessageCircle size={16} /> {eng.comments}
+              </Link>
               <Link to={`/marketplace/${l.id}`}>
                 View listing <ChevronRight size={14} />
               </Link>

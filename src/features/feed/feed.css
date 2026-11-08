@@ -215,3 +215,15 @@
 a.side-link {
   text-decoration: none;
 }
+/* Like button on feed cards */
+.like-button.liked {
+  color: #dc2626;
+}
+
+.like-button.liked svg {
+  fill: currentColor;
+}
+
+.like-button:hover {
+  color: #dc2626;
+}
