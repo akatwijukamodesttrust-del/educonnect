@@ -573,3 +573,56 @@
   color: #5b6478;
   margin-top: 8px;
 }
+.profile-dash-conn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f2f8;
+}
+.profile-dash-conn:last-child { border-bottom: none; }
+.profile-dash-conn-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.profile-dash-conn-actions .profile-dash-btn {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+.profile-dash-child-name a {
+  color: inherit;
+  text-decoration: none;
+}
+.profile-dash-child-name a:hover {
+  color: #2c5bd9;
+  text-decoration: underline;
+}
+.profile-dash-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #cfd6e4;
+  border-radius: 8px;
+  background: #ffffff;
+  margin-bottom: 12px;
+  color: #5b6478;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.profile-dash-search:focus-within {
+  border-color: #2c5bd9;
+  box-shadow: 0 0 0 3px rgba(44, 91, 217, 0.12);
+}
+.profile-dash-search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font: inherit;
+  color: #1c2333;
+  background: transparent;
+  padding: 0;
+  min-width: 0;
+}
+.profile-dash-search input::placeholder { color: #9aa4b9; }

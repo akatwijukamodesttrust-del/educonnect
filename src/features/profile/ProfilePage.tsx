@@ -11,10 +11,12 @@ import {
   MessageCircle,
   Pencil,
   Phone,
+  Search,
   Send,
   ShieldCheck,
   ShoppingBag,
   UserCircle,
+  Users,
   X,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
@@ -69,6 +71,28 @@ type PostRow = {
   created_at: string;
 };
 
+type ConnectionStatus = 'pending' | 'accepted';
+type ConnectionDirection = 'incoming' | 'outgoing' | 'connected';
+
+type ConnectionEntry = {
+  id: string;
+  status: ConnectionStatus;
+  direction: ConnectionDirection;
+  other_user_id: string;
+  other_name: string | null;
+  other_username: string | null;
+  created_at: string;
+};
+
+type DiscoverPerson = {
+  id: string;
+  full_name: string | null;
+  username: string | null;
+  role_labels: string[];
+  district_name: string | null;
+  joined_at: string;
+};
+
 type Dashboard = {
   username: string | null;
   fullName: string | null;
@@ -83,6 +107,7 @@ type Dashboard = {
   asLearner: GuardianStatus | null;
   children: ChildLink[];
   listings: ListingSummary[];
+  connections: ConnectionEntry[];
 };
 
 function initialsFrom(fullName: string | null, username: string | null): string {
@@ -218,7 +243,56 @@ async function loadDashboard(userId: string): Promise<Dashboard> {
       learner_username: childNameMap.get(c.learner_id)?.username ?? null,
     })),
     listings: ((listingsRes.data ?? []) as ListingSummary[]).slice(),
+    connections: [],
   };
+}
+
+async function loadConnections(userId: string): Promise<ConnectionEntry[]> {
+  const { data, error } = await supabase
+    .from('connections')
+    .select('id, requester_id, recipient_id, status, created_at')
+    .or(`requester_id.eq.${userId},recipient_id.eq.${userId}`);
+
+  if (error) {
+    console.error('loadConnections error:', error);
+    return [];
+  }
+
+  const rows = (data ?? []) as Array<{
+    id: string;
+    requester_id: string;
+    recipient_id: string;
+    status: ConnectionStatus;
+    created_at: string;
+  }>;
+
+  const otherIds = Array.from(
+    new Set(rows.map((r) => (r.requester_id === userId ? r.recipient_id : r.requester_id))),
+  );
+
+  const { data: profilesData } = otherIds.length
+    ? await supabase.from('profiles').select('id, full_name, username').in('id', otherIds)
+    : { data: [] as Array<{ id: string; full_name: string | null; username: string | null }> };
+
+  const profileMap = new Map(
+    (profilesData ?? []).map((p) => [p.id, p]),
+  );
+
+  return rows.map((r) => {
+    const otherId = r.requester_id === userId ? r.recipient_id : r.requester_id;
+    const other = profileMap.get(otherId);
+    const direction: ConnectionDirection =
+      r.status === 'accepted' ? 'connected' : r.requester_id === userId ? 'outgoing' : 'incoming';
+    return {
+      id: r.id,
+      status: r.status,
+      direction,
+      other_user_id: otherId,
+      other_name: other?.full_name ?? null,
+      other_username: other?.username ?? null,
+      created_at: r.created_at,
+    };
+  });
 }
 
 async function loadPosts(userId: string): Promise<{ posts: PostRow[]; recentCount: number }> {
@@ -238,6 +312,12 @@ async function loadPosts(userId: string): Promise<{ posts: PostRow[]; recentCoun
       .is('removed_at', null)
       .gte('created_at', since),
   ]);
+  if (postsRes.error) {
+    console.error('loadPosts error:', postsRes.error);
+  }
+  if (countRes.error) {
+    console.error('loadPosts count error:', countRes.error);
+  }
   return {
     posts: (postsRes.data ?? []) as PostRow[],
     recentCount: countRes.count ?? 0,
@@ -492,6 +572,129 @@ function ContactsCard({ initial, onSaved }: ContactsCardProps) {
   );
 }
 
+function FindPeople({
+  refreshKey,
+  onConnected,
+}: {
+  refreshKey: number;
+  onConnected: () => void;
+}) {
+  const [search, setSearch] = useState('');
+  const [people, setPeople] = useState<DiscoverPerson[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      setLoading(true);
+      supabase
+        .rpc('list_connectable_people', {
+          p_search: search.trim() === '' ? null : search.trim(),
+        })
+        .then(({ data, error: rpcError }) => {
+          if (!active) return;
+          if (rpcError) {
+            console.error('list_connectable_people error:', rpcError);
+            setError(rpcError.message);
+          } else {
+            setPeople((data ?? []) as DiscoverPerson[]);
+            setError(null);
+          }
+          setLoading(false);
+        });
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [search, refreshKey]);
+
+  async function connect(personId: string) {
+    setBusyId(personId);
+    setError(null);
+    const { error: rpcError } = await supabase.rpc('send_connection_request', {
+      p_user: personId,
+    });
+    setBusyId(null);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    onConnected();
+  }
+
+  return (
+    <div className="profile-dash-card">
+      <div className="profile-dash-card-head">
+        <h2>
+          <Users size={18} /> Find people
+        </h2>
+      </div>
+      <div className="profile-dash-card-body">
+        <div className="profile-dash-search">
+          <Search size={16} />
+          <input
+            type="search"
+            placeholder="Search by name or @username"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        {error && (
+          <p className="profile-dash-error" role="alert">
+            {error}
+          </p>
+        )}
+        {loading ? (
+          <div className="profile-dash-placeholder">Loading people...</div>
+        ) : people.length === 0 ? (
+          <div className="profile-dash-placeholder">
+            {search.trim()
+              ? 'No one matches your search.'
+              : 'No one to connect with right now. Check back later.'}
+          </div>
+        ) : (
+          people.map((p) => (
+            <div className="profile-dash-conn" key={p.id}>
+              <div className="profile-dash-child-avatar" aria-hidden="true">
+                {initialsFrom(p.full_name, p.username)}
+              </div>
+              <div className="profile-dash-child-body">
+                <div className="profile-dash-child-name">
+                  {p.username ? (
+                    <Link to={`/u/${p.username}`}>
+                      {p.full_name ?? `@${p.username}`}
+                    </Link>
+                  ) : (
+                    p.full_name ?? 'Member'
+                  )}
+                </div>
+                <div className="profile-dash-child-meta">
+                  {p.username ? `@${p.username}` : 'No username'}
+                  {p.role_labels.length > 0 && ` · ${p.role_labels.join(', ')}`}
+                  {p.district_name && ` · ${p.district_name}`}
+                </div>
+              </div>
+              <div className="profile-dash-conn-actions">
+                <button
+                  type="button"
+                  className="profile-dash-btn primary"
+                  disabled={busyId === p.id}
+                  onClick={() => void connect(p.id)}
+                >
+                  {busyId === p.id ? 'Sending...' : 'Connect'}
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function ProfilePage() {
   const { user } = useAuth();
   const userId = user?.id;
@@ -552,6 +755,19 @@ export function ProfilePage() {
       if (active) {
         setPosts(r.posts);
         setRecentCount(r.recentCount);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [userId, reloadKey]);
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    loadConnections(userId).then((conns) => {
+      if (active) {
+        setData((prev) => (prev ? { ...prev, connections: conns } : prev));
       }
     });
     return () => {
@@ -710,6 +926,29 @@ export function ProfilePage() {
   function handleSaved() {
     setEditing(false);
     setSaved(true);
+    setReloadKey((k) => k + 1);
+  }
+
+  async function respondToConnection(connectionId: string, accept: boolean) {
+    const { error: rpcError } = await supabase.rpc('respond_to_connection_request', {
+      p_connection_id: connectionId,
+      p_accept: accept,
+    });
+    if (rpcError) {
+      console.error('respond_to_connection_request failed:', rpcError);
+      return;
+    }
+    setReloadKey((k) => k + 1);
+  }
+
+  async function removeConnection(connectionId: string) {
+    const { error: rpcError } = await supabase.rpc('remove_connection', {
+      p_connection_id: connectionId,
+    });
+    if (rpcError) {
+      console.error('remove_connection failed:', rpcError);
+      return;
+    }
     setReloadKey((k) => k + 1);
   }
 
@@ -1100,47 +1339,171 @@ export function ProfilePage() {
               </div>
             </div>
 
-            <div className="profile-dash-card">
-              <div className="profile-dash-card-head">
-                <h2>Connections</h2>
-              </div>
-              <div className="profile-dash-card-body">
-                {data.children.length > 0 ? (
-                  <>
-                    <div className="profile-dash-info-label" style={{ marginBottom: 6 }}>
-                      Linked learners
-                    </div>
-                    {data.children.map((c) => (
-                      <div className="profile-dash-child" key={c.learner_id}>
-                        <div className="profile-dash-child-avatar" aria-hidden="true">
-                          {initialsFrom(c.learner_name, c.learner_username)}
-                        </div>
-                        <div className="profile-dash-child-body">
-                          <div className="profile-dash-child-name">
-                            {c.learner_name ?? 'Learner'}
-                          </div>
-                          <div className="profile-dash-child-meta">
-                            {c.learner_username ? `@${c.learner_username}` : 'No username'} ·{' '}
-                            {c.status === 'confirmed'
-                              ? 'Confirmed'
-                              : c.status === 'pending'
-                                ? 'Pending admin review'
-                                : 'Revoked'}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                    <div className="profile-dash-placeholder" style={{ marginTop: 10 }}>
-                      Follow-style connections arrive in a future update.
-                    </div>
-                  </>
-                ) : (
-                  <div className="profile-dash-placeholder">
-                    Connections and requests will appear here in a future update.
+            <FindPeople
+              refreshKey={reloadKey}
+              onConnected={() => setReloadKey((k) => k + 1)}
+            />
+
+            {(() => {
+              const incoming = data.connections.filter((c) => c.direction === 'incoming');
+              const outgoing = data.connections.filter((c) => c.direction === 'outgoing');
+              const accepted = data.connections.filter((c) => c.direction === 'connected');
+              return (
+                <div className="profile-dash-card">
+                  <div className="profile-dash-card-head">
+                    <h2>Connections</h2>
+                    {accepted.length > 0 && (
+                      <span className="profile-dash-info-label">
+                        {accepted.length} connected
+                      </span>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
+                  <div className="profile-dash-card-body">
+                    {incoming.length > 0 && (
+                      <>
+                        <div className="profile-dash-info-label" style={{ marginBottom: 6 }}>
+                          Connection requests ({incoming.length})
+                        </div>
+                        {incoming.map((c) => (
+                          <div className="profile-dash-conn" key={c.id}>
+                            <div className="profile-dash-child-avatar" aria-hidden="true">
+                              {initialsFrom(c.other_name, c.other_username)}
+                            </div>
+                            <div className="profile-dash-child-body">
+                              <div className="profile-dash-child-name">
+                                {c.other_name ?? 'Member'}
+                              </div>
+                              <div className="profile-dash-child-meta">
+                                {c.other_username ? `@${c.other_username}` : 'No username'}
+                              </div>
+                            </div>
+                            <div className="profile-dash-conn-actions">
+                              <button
+                                type="button"
+                                className="profile-dash-btn primary"
+                                onClick={() => void respondToConnection(c.id, true)}
+                              >
+                                Accept
+                              </button>
+                              <button
+                                type="button"
+                                className="profile-dash-btn secondary"
+                                onClick={() => void respondToConnection(c.id, false)}
+                              >
+                                Decline
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                        <div style={{ height: 14 }} />
+                      </>
+                    )}
+
+                    <div className="profile-dash-info-label" style={{ marginBottom: 6 }}>
+                      Your connections ({accepted.length})
+                    </div>
+                    {accepted.length === 0 ? (
+                      <div className="profile-dash-placeholder" style={{ padding: '14px 0' }}>
+                        You have no connections yet.
+                      </div>
+                    ) : (
+                      accepted.map((c) => (
+                        <div className="profile-dash-conn" key={c.id}>
+                          <div className="profile-dash-child-avatar" aria-hidden="true">
+                            {initialsFrom(c.other_name, c.other_username)}
+                          </div>
+                          <div className="profile-dash-child-body">
+                            <div className="profile-dash-child-name">
+                              {c.other_username ? (
+                                <Link to={`/u/${c.other_username}`}>
+                                  {c.other_name ?? `@${c.other_username}`}
+                                </Link>
+                              ) : (
+                                c.other_name ?? 'Member'
+                              )}
+                            </div>
+                            <div className="profile-dash-child-meta">
+                              {c.other_username ? `@${c.other_username}` : 'No username'}
+                            </div>
+                          </div>
+                          <div className="profile-dash-conn-actions">
+                            <button
+                              type="button"
+                              className="profile-dash-action"
+                              onClick={() => void removeConnection(c.id)}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+
+                    {outgoing.length > 0 && (
+                      <>
+                        <div style={{ height: 14 }} />
+                        <div className="profile-dash-info-label" style={{ marginBottom: 6 }}>
+                          Requests you sent ({outgoing.length})
+                        </div>
+                        {outgoing.map((c) => (
+                          <div className="profile-dash-conn" key={c.id}>
+                            <div className="profile-dash-child-avatar" aria-hidden="true">
+                              {initialsFrom(c.other_name, c.other_username)}
+                            </div>
+                            <div className="profile-dash-child-body">
+                              <div className="profile-dash-child-name">
+                                {c.other_name ?? 'Member'}
+                              </div>
+                              <div className="profile-dash-child-meta">
+                                Waiting on {c.other_username ? `@${c.other_username}` : 'them'}
+                              </div>
+                            </div>
+                            <div className="profile-dash-conn-actions">
+                              <button
+                                type="button"
+                                className="profile-dash-action"
+                                onClick={() => void removeConnection(c.id)}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </>
+                    )}
+
+                    {data.children.length > 0 && (
+                      <>
+                        <div style={{ height: 14 }} />
+                        <div className="profile-dash-info-label" style={{ marginBottom: 6 }}>
+                          Linked learners
+                        </div>
+                        {data.children.map((c) => (
+                          <div className="profile-dash-child" key={c.learner_id}>
+                            <div className="profile-dash-child-avatar" aria-hidden="true">
+                              {initialsFrom(c.learner_name, c.learner_username)}
+                            </div>
+                            <div className="profile-dash-child-body">
+                              <div className="profile-dash-child-name">
+                                {c.learner_name ?? 'Learner'}
+                              </div>
+                              <div className="profile-dash-child-meta">
+                                {c.learner_username ? `@${c.learner_username}` : 'No username'} ·{' '}
+                                {c.status === 'confirmed'
+                                  ? 'Confirmed'
+                                  : c.status === 'pending'
+                                    ? 'Pending admin review'
+                                    : 'Revoked'}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </section>
