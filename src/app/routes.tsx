@@ -22,6 +22,7 @@ import { EditListingPage } from '../features/marketplace/EditListingPage';
 import { AdminListingsPage } from '../features/marketplace/AdminListingsPage';
 import { AdminListingReportsPage } from '../features/marketplace/AdminListingReportsPage';
 import { AboutPage, PrivacyPage, TermsPage } from '../features/info/InfoPages';
+import { HelpCentrePage } from '../features/help/HelpCentrePage';
 
 function NotFoundPage() {
   return (
@@ -54,6 +55,7 @@ export default function AppRoutes() {
       <Route path="/about" element={<AboutPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
+      <Route path="/help" element={<HelpCentrePage />} />
       <Route
         path="/onboarding"
         element={

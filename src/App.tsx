@@ -135,7 +135,7 @@ function App() {
           <div className="sidebar-divider" />
           <div className="sidebar-heading">MORE</div>
           <Link className="side-link" to="/about"><Info /> About</Link>
-          <button className="side-link" onClick={() => setActiveCategory('Help')}><LifeBuoy /> Help</button>
+          <Link className="side-link" to="/help"><LifeBuoy /> Help</Link>
           <Link className="side-link" to="/privacy"><Shield /> Privacy Policy</Link>
           <Link className="side-link" to="/terms"><FileText /> Terms</Link>
 
@@ -146,7 +146,7 @@ function App() {
           </div>
 
           <div className="footer-note">
-            <Link to="/about">About</Link> &middot; Help &middot; <Link to="/privacy">Privacy</Link> &middot; <Link to="/terms">Terms</Link>
+            <Link to="/about">About</Link> &middot; <Link to="/help">Help</Link> &middot; <Link to="/privacy">Privacy</Link> &middot; <Link to="/terms">Terms</Link>
             <br /><br />&copy; 2026 EDUCONNECT
           </div>
         </aside>

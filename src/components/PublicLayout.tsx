@@ -10,6 +10,7 @@ const NAV = [
   { to: '/about', label: 'About' },
   { to: '/privacy', label: 'Privacy' },
   { to: '/terms', label: 'Terms' },
+  { to: '/help', label: 'Help' },
 ];
 
 export function PublicLayout({ children }: { children: ReactNode }) {
@@ -67,7 +68,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div>
             <h4>Company</h4>
             <Link to="/about">About</Link>
-            <Link to="/about">Contact</Link>
+            <Link to="/help">Help Centre</Link>
           </div>
           <div>
             <h4>Legal</h4>
