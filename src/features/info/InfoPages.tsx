@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { PublicLayout } from '../../components/PublicLayout';
 import './info.css';
 
-const CONTACT_EMAIL = 'akatwijukamodesttrust@gmail.com';
+const CONTACT_EMAIL = 'bioandchemexplained96@gmail.com';
 const UPDATED = '13 November 2026';
 
 type Section = { id: string; label: string };

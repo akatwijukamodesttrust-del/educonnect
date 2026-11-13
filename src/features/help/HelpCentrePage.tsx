@@ -4,7 +4,7 @@ import { PublicLayout } from '../../components/PublicLayout';
 import './help.css';
 
 const WHATSAPP_NUMBER = '256776781591';
-const WHATSAPP_DISPLAY = '0776 781 591';
+const WHATSAPP_DISPLAY = '+256 776 781 591';
 const CONTACT_EMAIL = 'bioandchemexplained96@gmail.com';
 
 const faqs = [
