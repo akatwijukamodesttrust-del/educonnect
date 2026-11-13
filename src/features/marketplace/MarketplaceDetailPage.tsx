@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 import { listingImageUrl } from './listingImages';
 import { VerifiedBadge } from './VerifiedBadge';
+import { ListingComments } from './ListingComments';
 import '../auth/auth.css';
 import './marketplace.css';
 
@@ -206,6 +207,10 @@ export function MarketplaceDetailPage() {
               )}
             </div>
           </>
+        )}
+
+        {!loading && listing && listing.status === 'active' && (
+          <ListingComments listingId={listing.id} />
         )}
 
         <p className="auth-switch">

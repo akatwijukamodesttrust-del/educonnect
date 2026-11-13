@@ -182,3 +182,79 @@
   vertical-align: middle;
   margin-left: 6px;
 }
+/* Comments on the listing page */
+.comments-section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #e7edf5;
+}
+
+.comments-section h2 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+.comment-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  border: 1px solid #d5deea;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.comment-form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 14px;
+}
+
+.comment-count {
+  font-size: 11px;
+  color: #8492a6;
+}
+
+.comment-item {
+  padding: 12px 0;
+  border-top: 1px solid #edf0f5;
+}
+
+.comment-head {
+  font-size: 12px;
+  color: #8492a6;
+}
+
+.comment-head a,
+.comment-head strong {
+  color: #172b4d;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.comment-body {
+  margin: 6px 0 4px;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.auth-card .comment-actions button {
+  width: auto;
+  background: transparent;
+  color: #64748b;
+  border: none;
+  padding: 2px 0;
+  margin-right: 14px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.auth-card .comment-actions button:hover {
+  color: #2563eb;
+}
