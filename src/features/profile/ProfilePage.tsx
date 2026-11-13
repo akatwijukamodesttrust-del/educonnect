@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import {
   ArrowRight,
+  Camera,
   GraduationCap,
   HelpCircle,
   Mail,
@@ -10,9 +11,11 @@ import {
   MessageCircle,
   Pencil,
   Phone,
+  Send,
   ShieldCheck,
   ShoppingBag,
   UserCircle,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { supabase } from '../../lib/supabase';
@@ -57,6 +60,13 @@ type ChildLink = {
   status: GuardianStatus;
   learner_name: string | null;
   learner_username: string | null;
+};
+
+type PostRow = {
+  id: string;
+  body: string | null;
+  image_path: string | null;
+  created_at: string;
 };
 
 type Dashboard = {
@@ -208,6 +218,29 @@ async function loadDashboard(userId: string): Promise<Dashboard> {
       learner_username: childNameMap.get(c.learner_id)?.username ?? null,
     })),
     listings: ((listingsRes.data ?? []) as ListingSummary[]).slice(),
+  };
+}
+
+async function loadPosts(userId: string): Promise<{ posts: PostRow[]; recentCount: number }> {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const [postsRes, countRes] = await Promise.all([
+    supabase
+      .from('posts')
+      .select('id, body, image_path, created_at')
+      .eq('author_id', userId)
+      .is('removed_at', null)
+      .order('created_at', { ascending: false })
+      .limit(20),
+    supabase
+      .from('posts')
+      .select('id', { count: 'exact', head: true })
+      .eq('author_id', userId)
+      .is('removed_at', null)
+      .gte('created_at', since),
+  ]);
+  return {
+    posts: (postsRes.data ?? []) as PostRow[],
+    recentCount: countRes.count ?? 0,
   };
 }
 
@@ -475,6 +508,15 @@ export function ProfilePage() {
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
+  const postFileRef = useRef<HTMLInputElement | null>(null);
+  const [posts, setPosts] = useState<PostRow[]>([]);
+  const [recentCount, setRecentCount] = useState(0);
+  const [postBody, setPostBody] = useState('');
+  const [postFile, setPostFile] = useState<File | null>(null);
+  const [postPreview, setPostPreview] = useState<string | null>(null);
+  const [posting, setPosting] = useState(false);
+  const [postError, setPostError] = useState<string | null>(null);
+
   useEffect(() => {
     if (!userId) return;
     let active = true;
@@ -502,6 +544,94 @@ export function ProfilePage() {
     const id = setTimeout(() => setSaved(false), 3000);
     return () => clearTimeout(id);
   }, [saved]);
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    loadPosts(userId).then((r) => {
+      if (active) {
+        setPosts(r.posts);
+        setRecentCount(r.recentCount);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [userId, reloadKey]);
+
+  useEffect(() => {
+    return () => {
+      if (postPreview) URL.revokeObjectURL(postPreview);
+    };
+  }, [postPreview]);
+
+  function handlePostImageSelect(file: File) {
+    if (!file.type.startsWith('image/')) {
+      setPostError('Please choose an image file.');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setPostError('Image is too large. Please choose one under 8 MB.');
+      return;
+    }
+    setPostError(null);
+    setPostFile(file);
+    setPostPreview(URL.createObjectURL(file));
+  }
+
+  function handlePostImageRemove() {
+    setPostFile(null);
+    setPostPreview(null);
+  }
+
+  async function handleCreatePost() {
+    if (!userId) return;
+    setPostError(null);
+    const body = postBody.trim();
+    if (!body && !postFile) {
+      setPostError('Add some text or a picture to your post.');
+      return;
+    }
+    if (body.length > 2000) {
+      setPostError('Posts must be 2000 characters or fewer.');
+      return;
+    }
+    setPosting(true);
+
+    let imagePath: string | null = null;
+    if (postFile) {
+      const ext = (postFile.name.split('.').pop() ?? 'jpg').toLowerCase();
+      const path = `${userId}/post-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from('post-images')
+        .upload(path, postFile, { cacheControl: '3600', upsert: false });
+      if (uploadError) {
+        setPosting(false);
+        setPostError(uploadError.message);
+        return;
+      }
+      imagePath = path;
+    }
+
+    const { error: rpcError } = await supabase.rpc('create_post', {
+      p_body: body || null,
+      p_image_path: imagePath,
+    });
+
+    setPosting(false);
+    if (rpcError) {
+      if (imagePath) {
+        await supabase.storage.from('post-images').remove([imagePath]);
+      }
+      setPostError(rpcError.message);
+      return;
+    }
+
+    setPostBody('');
+    setPostFile(null);
+    setPostPreview(null);
+    setReloadKey((k) => k + 1);
+  }
 
   async function handleAvatarChange(file: File) {
     if (!userId) return;
@@ -870,11 +1000,103 @@ export function ProfilePage() {
             <div className="profile-dash-card">
               <div className="profile-dash-card-head">
                 <h2>My posts</h2>
+                {!data.isMinor && (
+                  <span className="profile-dash-info-label">
+                    {recentCount >= 5 ? 'No posts left today' : `${5 - recentCount} of 5 left today`}
+                  </span>
+                )}
               </div>
               <div className="profile-dash-card-body">
-                <div className="profile-dash-placeholder">
-                  Posts you create will appear here. Posting is coming in the next update.
-                </div>
+                {!data.isMinor && (
+                  <div className="profile-dash-composer">
+                    <textarea
+                      placeholder="Share something with the EDUCONNECT community..."
+                      value={postBody}
+                      onChange={(e) => setPostBody(e.target.value)}
+                      maxLength={2000}
+                      disabled={posting}
+                    />
+                    {postPreview && (
+                      <div className="profile-dash-composer-image-preview">
+                        <img src={postPreview} alt="" />
+                        <button
+                          type="button"
+                          className="profile-dash-composer-image-remove"
+                          onClick={handlePostImageRemove}
+                          aria-label="Remove image"
+                          disabled={posting}
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    )}
+                    <div className="profile-dash-composer-bar">
+                      <label className="profile-dash-composer-file">
+                        <Camera size={16} /> {postFile ? 'Change picture' : 'Add picture'}
+                        <input
+                          ref={postFileRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handlePostImageSelect(f);
+                            e.target.value = '';
+                          }}
+                          disabled={posting}
+                        />
+                      </label>
+                      <span className="profile-dash-composer-count">
+                        {postBody.length}/2000
+                      </span>
+                      <button
+                        type="button"
+                        className="profile-dash-btn primary"
+                        onClick={() => void handleCreatePost()}
+                        disabled={posting || (!postBody.trim() && !postFile) || recentCount >= 5}
+                      >
+                        <Send size={14} /> {posting ? 'Posting...' : 'Post'}
+                      </button>
+                    </div>
+                    {postError && (
+                      <p className="profile-dash-error" role="alert">
+                        {postError}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {data.isMinor && (
+                  <div className="profile-dash-placeholder">
+                    Learners under 18 cannot create posts. You can still view everything else on
+                    EDUCONNECT.
+                  </div>
+                )}
+                {!data.isMinor && posts.length === 0 && (
+                  <div className="profile-dash-placeholder">
+                    You have not posted anything yet.
+                  </div>
+                )}
+                {posts.map((p) => (
+                  <div className="profile-dash-post" key={p.id}>
+                    {p.body && <p className="profile-dash-post-body">{p.body}</p>}
+                    {p.image_path && (
+                      <img
+                        className="profile-dash-post-image"
+                        src={
+                          supabase.storage.from('post-images').getPublicUrl(p.image_path).data
+                            .publicUrl
+                        }
+                        alt=""
+                        loading="lazy"
+                      />
+                    )}
+                    <div className="profile-dash-post-meta">
+                      {new Date(p.created_at).toLocaleString('en-UG', {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 

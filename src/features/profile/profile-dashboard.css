@@ -462,3 +462,114 @@
   font-weight: 600;
 }
 .profile-dash-tel-link:hover { text-decoration: underline; }
+.profile-dash-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eef1f8;
+}
+.profile-dash-composer textarea {
+  padding: 10px 12px;
+  border: 1px solid #cfd6e4;
+  border-radius: 8px;
+  font: inherit;
+  color: #1c2333;
+  background: #ffffff;
+  min-height: 80px;
+  resize: vertical;
+}
+.profile-dash-composer textarea:focus {
+  outline: none;
+  border-color: #2c5bd9;
+  box-shadow: 0 0 0 3px rgba(44, 91, 217, 0.12);
+}
+.profile-dash-composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.profile-dash-composer-count {
+  flex: 1;
+  min-width: 80px;
+  font-size: 0.8rem;
+  color: #5b6478;
+  text-align: right;
+}
+.profile-dash-composer-image-preview {
+  position: relative;
+  display: inline-block;
+  max-width: 240px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e3e7f0;
+}
+.profile-dash-composer-image-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  object-fit: cover;
+}
+.profile-dash-composer-image-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.profile-dash-composer-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #eef1f8;
+  color: #2c5bd9;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.profile-dash-composer-file:hover { background: #dde4f5; }
+.profile-dash-composer-file input { display: none; }
+
+.profile-dash-btn.primary svg { vertical-align: middle; margin-right: 4px; }
+
+.profile-dash-post {
+  padding: 14px 0;
+  border-bottom: 1px solid #f0f2f8;
+}
+.profile-dash-post:last-child { border-bottom: none; padding-bottom: 0; }
+.profile-dash-post:first-child { padding-top: 0; }
+.profile-dash-post-body {
+  white-space: pre-wrap;
+  color: #1c2333;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  margin: 0 0 8px;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+.profile-dash-post-image {
+  display: block;
+  max-width: 100%;
+  max-height: 400px;
+  border-radius: 10px;
+  border: 1px solid #e3e7f0;
+  object-fit: cover;
+}
+.profile-dash-post-meta {
+  font-size: 0.78rem;
+  color: #5b6478;
+  margin-top: 8px;
+}
