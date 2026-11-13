@@ -21,6 +21,7 @@ import { MyListingsPage } from '../features/marketplace/MyListingsPage';
 import { EditListingPage } from '../features/marketplace/EditListingPage';
 import { AdminListingsPage } from '../features/marketplace/AdminListingsPage';
 import { AdminListingReportsPage } from '../features/marketplace/AdminListingReportsPage';
+import { AboutPage, PrivacyPage, TermsPage } from '../features/info/InfoPages';
 
 function NotFoundPage() {
   return (
@@ -50,6 +51,9 @@ export default function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/u/:username" element={<PublicProfilePage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
       <Route
         path="/onboarding"
         element={

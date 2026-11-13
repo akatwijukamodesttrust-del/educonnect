@@ -134,10 +134,10 @@ function App() {
 
           <div className="sidebar-divider" />
           <div className="sidebar-heading">MORE</div>
-          <button className="side-link" onClick={() => setActiveCategory('About EDUCONNECT')}><Info /> About</button>
+          <Link className="side-link" to="/about"><Info /> About</Link>
           <button className="side-link" onClick={() => setActiveCategory('Help')}><LifeBuoy /> Help</button>
-          <button className="side-link" onClick={() => setActiveCategory('Privacy Policy')}><Shield /> Privacy Policy</button>
-          <button className="side-link" onClick={() => setActiveCategory('Terms')}><FileText /> Terms</button>
+          <Link className="side-link" to="/privacy"><Shield /> Privacy Policy</Link>
+          <Link className="side-link" to="/terms"><FileText /> Terms</Link>
 
           <div className="sidebar-note">
             <GraduationCap size={25} />
@@ -146,7 +146,7 @@ function App() {
           </div>
 
           <div className="footer-note">
-            About EDUCONNECT &middot; Help &middot; Privacy &middot; Terms
+            <Link to="/about">About</Link> &middot; Help &middot; <Link to="/privacy">Privacy</Link> &middot; <Link to="/terms">Terms</Link>
             <br /><br />&copy; 2026 EDUCONNECT
           </div>
         </aside>

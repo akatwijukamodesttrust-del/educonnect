@@ -1,0 +1,58 @@
+.info-page {
+  min-height: 100vh;
+  background: #f4f6fb;
+  padding: 24px 16px 48px;
+}
+.info-card {
+  max-width: 780px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 28px 28px 32px;
+  box-shadow: 0 2px 12px rgba(20, 30, 60, 0.08);
+  color: #1c2333;
+  line-height: 1.65;
+}
+.info-back {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 0.95rem;
+}
+.info-card h1 {
+  margin: 0 0 4px;
+  font-size: 1.8rem;
+}
+.info-card h2 {
+  margin: 26px 0 6px;
+  font-size: 1.15rem;
+}
+.info-card ul {
+  padding-left: 22px;
+}
+.info-card li {
+  margin-bottom: 4px;
+}
+.info-updated {
+  color: #5b6478;
+  font-size: 0.9rem;
+  margin: 0 0 16px;
+}
+.info-note {
+  background: #fff6e5;
+  border-left: 4px solid #f59e0b;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 14px 0;
+  font-size: 0.95rem;
+}
+.info-links {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid #e3e7f0;
+  font-size: 0.95rem;
+}
+@media (max-width: 600px) {
+  .info-card {
+    padding: 20px 16px 26px;
+  }
+}
