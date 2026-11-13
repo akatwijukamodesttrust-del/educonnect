@@ -12,6 +12,7 @@ import logo from './assets/logo.svg';
 import './App.css';
 import './features/feed/feed.css';
 import { HomeFeed } from './features/feed/HomeFeed';
+import { PostsFeed } from './features/feed/PostsFeed';
 
 type Category = { name: string; icon: LucideIcon; description: string; to?: string };
 
@@ -183,6 +184,14 @@ function App() {
 
           {activeCategory === 'Home' ? (
             <>
+              <div className="section-title">
+                <div>
+                  <h2>Recent posts</h2>
+                  <p>What the EDUCONNECT community is sharing</p>
+                </div>
+              </div>
+              <PostsFeed />
+
               <div className="section-title">
                 <div>
                   <h2>Latest on the marketplace</h2>
